@@ -1,0 +1,176 @@
+{% extends "base.html" %} {% block content %}
+<div class="text-center">
+  <img
+    src="https://pcapital.es/wp-content/uploads/elementor/thumbs/black-header-logo-r02p9adk18gv3omxc59f64f1oxnu52u2tqdoh15o9m.png"
+    alt="Scanner Logo"
+    class="logo"
+  />
+</div>
+<div class="mt-2 p-4">
+  <ul class="nav nav-tabs">
+    <li class="nav-item">
+      <a
+        class="nav-link {{ 'active' if chain == 'ETH' }}"
+        aria-current="page"
+        href="{{ url_for('index') }}"
+      >
+        Ethereum</a
+      >
+    </li>
+    <li class="nav-item">
+      <a
+        class="nav-link {{ 'active' if chain == 'BASE' }}"
+        href="{{ url_for('index', chain='BASE') }}"
+      >
+        Base</a
+      >
+    </li>
+    <li class="nav-item">
+      <a
+        class="nav-link {{ 'active' if chain == 'BSC' }}"
+        href="{{ url_for('index', chain='BSC') }}"
+      >
+        BSC</a
+      >
+    </li>
+    <li class="nav-item">
+      <a
+        class="nav-link {{ 'active' if chain == 'POL' }}"
+        href="{{ url_for('index', chain='POL') }}"
+      >
+        Polygon</a
+      >
+    </li>
+    <li class="nav-item">
+      <a
+        class="nav-link {{ 'active' if chain == 'SOL' }}"
+        href="{{ url_for('index', chain='SOL') }}"
+      >
+        Solana</a
+      >
+    </li>
+  </ul>
+  <div class="table-responsive">
+    <form method="POST">
+      {{ form.hidden_tag() }}
+      <table class="table">
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              class="text-center"
+              style="background-color: #fdbb2f"
+            >
+              Parameter
+            </th>
+            <th
+              scope="col"
+              class="text-center"
+              style="background-color: #fdbb2f"
+            >
+              Unit
+            </th>
+            <th
+              scope="col"
+              class="text-center"
+              style="background-color: #fdbb2f"
+            >
+              Current Value
+            </th>
+            <th
+              scope="col"
+              class="text-center"
+              style="background-color: #fdbb2f"
+            >
+              Setting
+            </th>
+            <th
+              scope="col"
+              class="text-center"
+              style="background-color: #fdbb2f"
+            >
+              Brief Explainer
+            </th>
+          </tr>
+        </thead>
+        <tbody class="table-group-divider">
+          <!-- Number Fields  -->
+          {% for field in form %} {% if field.widget.input_type != 'hidden' and
+          field.type != 'SubmitField' and field.name not in
+          ['ignore_token_time_value', 'ignore_token_time_multiplier'] %}
+          <tr>
+            <td class="text-center">{{ field.label }}</td>
+            <td class="text-center">{{ form.field_to_units[field.name] }}</td>
+            <td class="text-center">{{ field.data }}</td>
+            <td class="text-center">
+              <div class="mb-3">
+                {% if autofocus %} {{ field(class='form-control' + ('
+                is-invalid' if field.errors else ''), autofocus=True) }} {% else
+                %} {{ field(class='form-control' + (' is-invalid' if
+                field.errors else '')) }} {% endif %} {%- for error in
+                field.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+                {%- endfor %}
+              </div>
+            </td>
+            <td class="text-center">{{ field.description }}</td>
+          </tr>
+          {% endif %} {% endfor %}
+
+          <!-- Ignore Token Time Fields (Special-case rendering) -->
+          <tr>
+            <td class="text-center">Ignore token after alert time</td>
+            <td class="text-center">Time</td>
+            <td class="text-center">
+              {{ form.ignore_token_time_value.data }} {% if
+              form.ignore_token_time_value.data == 1 %} {{
+              form.ignore_token_time_multiplier.data|replace('s', '') }} {% else
+              %} {{ form.ignore_token_time_multiplier.data }} {% endif %}
+            </td>
+            <td class="text-center">
+              <!-- Time Value -->
+              {% if autofocus %} {{
+              form.ignore_token_time_value(class='form-control' + (' is-invalid'
+              if form.ignore_token_time_value.errors else ''), autofocus=True)
+              }} {% else %} {{ form.ignore_token_time_value(class='form-control'
+              + (' is-invalid' if form.ignore_token_time_value.errors else ''))
+              }} {% endif %} {%- for error in
+              form.ignore_token_time_value.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+              {%- endfor %}
+              <div class="mt-2"></div>
+              <!-- Time Multiplier -->
+              {% if autofocus %} {{
+              form.ignore_token_time_multiplier(class='form-select' + ('
+              is-invalid' if form.ignore_token_time_multiplier.errors else ''),
+              autofocus=True) }} {% else %} {{
+              form.ignore_token_time_multiplier(class='form-select' + ('
+              is-invalid' if form.ignore_token_time_multiplier.errors else ''))
+              }} {% endif %} {%- for error in
+              form.ignore_token_time_multiplier.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+              {%- endfor %}
+            </td>
+            <td class="text-center">
+              Time to ignore a token after an alert has been sent for it.
+              <b>
+                Note that affects the chain scan cycle, so if the value is lower
+                than 1 Hour, requests to data providers for this chain will be
+                affected.
+                <i>
+                  A value as low as 1 min might cause issues with any chain, as
+                  sometimes the scanner can take longer than 1 minute to scan.
+                </i>
+                15 minutes is the recommended lowest value
+              </b>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      {% for field in form %} {% if field.type == 'SubmitField' %}
+      <div class="d-grid gap-2">{{ field(class='btn btn-warning mb-3') }}</div>
+      {% endif %} {% endfor %}
+    </form>
+  </div>
+</div>
+{% endblock %}

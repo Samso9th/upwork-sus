@@ -1,0 +1,42 @@
+{% extends "base.html" %} {% block content %}
+<div class="container">
+  <h1 class="mb-4">{{ title }}</h1>
+
+  <p>
+    Please enter your 2FA verification code to disable two-factor authentication
+    on your account.
+  </p>
+
+  <div class="row">
+    <div class="col-md-6">
+      <form method="POST" action="{{ url_for('disable_2fa') }}">
+        {{ form.hidden_tag() }}
+        <div class="form-group mb-4">
+          <label for="token" class="mb-2">Verification Code</label>
+          <input
+            type="text"
+            class="form-control"
+            id="token"
+            name="token"
+            required
+          />
+          {% if form.token.errors %}
+          <div class="invalid-feedback d-block">
+            {% for error in form.token.errors %}
+            <span>{{ error }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary px-4">Disable 2FA</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a href="{{ url_for('management_2fa') }}" class="btn btn-secondary"
+      >Back to 2FA Management</a
+    >
+  </div>
+</div>
+{% endblock %}

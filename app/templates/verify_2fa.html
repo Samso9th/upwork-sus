@@ -1,0 +1,133 @@
+{% extends "base.html" %} {% import "bootstrap_wtf.html" as wtf %} {% block
+content %}
+<style>
+  body {
+    background: url("{{ url_for('static', filename='images/login_background.jpg') }}");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .container.mt-3 {
+    display: block;
+    height: 100%;
+    padding: 0;
+  }
+
+  .login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    box-sizing: border-box;
+  }
+
+  .login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    max-width: 600px;
+    width: calc(100% - 40px);
+    text-align: center;
+    max-height: 95vh;
+    overflow-y: auto;
+  }
+
+  .welcome-text {
+    color: #fdbb2f;
+    font-size: 2.5rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    color: #6c757d;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .form-label {
+    color: #6c757d;
+    font-weight: 500;
+    text-align: left;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .form-control:focus {
+    border-color: #fdbb2f;
+    box-shadow: 0 0 0 0.2rem rgba(243, 156, 18, 0.25);
+  }
+
+  .login-btn {
+    background: #fdbb2f;
+    border: none;
+    border-radius: 40px;
+    padding: 12px 40px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+    width: auto;
+    min-width: 120px;
+    margin: 0 auto;
+    display: block;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4);
+  }
+
+  .navbar {
+    display: none;
+  }
+
+  .description-text {
+    color: #6c757d;
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+</style>
+
+<div class="login-wrapper">
+  <div class="login-card">
+    <h1 class="welcome-text">Two-Factor Authentication</h1>
+    <p class="subtitle">Security Verification</p>
+    <p class="description-text">
+      Please enter the 6-digit code from your authenticator app to continue.
+    </p>
+
+    <form method="POST" action="{{ url_for('verify_2fa') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        {{ form.token.label(class='form-label') }} {{
+        form.token(class='form-control', placeholder='Enter your 6-digit code',
+        autofocus=true) }} {% for error in form.token.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      {{ form.submit(class='login-btn') }}
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+  </head>
+
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap");
+    @import url("https://fonts.googleapis.com/css2?family=Fjalla+One&display=swap");
+
+    /* CSS Variables */
+    :root {
+      --primary-color: #fdbb2f;
+      --bg-white: #fff;
+      --bg-hover: #f8f9fa;
+      --bg-checked: #fafafa;
+      --border-color: #e0e0e0;
+      --border-gray: #848484;
+      --text-dark: #333;
+      --font-family-main: "Quicksand", sans-serif;
+      --font-family-heading: "Fjalla One", sans-serif;
+      --transition-standard: all 0.2s;
+    }
+
+    /* Base Typography */
+    .chart-heading {
+      font-family: var(--font-family-heading);
+      font-weight: 400;
+      font-style: normal;
+      font-size: 48px;
+      line-height: 100%;
+      letter-spacing: 0%;
+      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.2em;
+    }
+
+    .chart-description {
+      font-family: var(--font-family-main);
+      font-weight: 400;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 36px;
+    }
+
+    .radar-highlight {
+      background-color: var(--primary-color);
+      padding: 0.1em 0.1em 0.1em 0.5em;
+      display: inline-block;
+      position: relative;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 3% 50%);
+    }
+
+    /* Time Window Buttons */
+    .time-window-buttons {
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-gray);
+    }
+
+    .time-window-buttons .btn {
+      background-color: var(--bg-white);
+      color: var(--text-dark);
+      padding: 5px 10px;
+      transition: var(--transition-standard);
+      border-right: 1px solid var(--border-gray);
+      border-left: 1px solid var(--border-gray);
+      font-family: var(--font-family-main);
+      font-weight: 700;
+      font-style: normal;
+      min-width: 36px;
+      font-size: 20px;
+      letter-spacing: 0.4px;
+    }
+
+    .time-window-buttons .btn:first-child {
+      border-left: 1px solid #dee2e6;
+    }
+
+    .time-window-buttons .btn-check:checked + .btn {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+      box-shadow: none;
+    }
+
+    .time-window-buttons .btn:hover:not(.btn-check:checked + .btn) {
+      background-color: var(--bg-hover);
+    }
+
+    /* Checkbox Container */
+    .crypto-checkbox-container {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      row-gap: 4px;
+    }
+
+    /* Checkbox Base Styles */
+    .crypto-checkbox {
+      position: relative;
+      display: inline-block;
+      min-width: 104px;
+      width: auto;
+      min-height: 42px;
+      padding: 6px 0;
+    }
+
+    .crypto-checkbox input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+
+    /* Checkbox Label Styles */
+    .crypto-checkbox-label {
+      display: flex;
+      align-items: center;
+      padding: 10px 11px;
+      background-color: var(--bg-white);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-standard);
+      min-width: 80px;
+      justify-content: center;
+      position: relative;
+      font-family: var(--font-family-main);
+      font-size: 19px;
+      line-height: 18.7px;
+      letter-spacing: 0%;
+      vertical-align: middle;
+      padding-left: 30px;
+    }
+
+    /* Common Checkbox Icon Styles */
+    .checkbox-icon-base {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+
+    /* Apply common styles and specific properties */
+    .crypto-checkbox-label::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background-size: contain;
+      background-repeat: no-repeat;
+      width: 16px;
+      height: 16px;
+      background-image: url("https://alerts.pcapital.es/static/images/unchecked_checkbox.png");
+    }
+
+    .crypto-checkbox input[type="checkbox"]:checked + .crypto-checkbox-label {
+      border-color: var(--primary-color);
+      background-color: var(--bg-checked);
+    }
+
+    .crypto-checkbox
+      input[type="checkbox"]:checked
+      + .crypto-checkbox-label::before {
+      width: 19px;
+      height: 19px;
+      background-image: url("https://alerts.pcapital.es/static/images/checked_checkbox.png");
+    }
+
+    .crypto-icon {
+      margin-right: 5px;
+      display: inline-block;
+      height: 19px;
+      width: auto;
+      vertical-align: middle;
+    }
+  </style>
+
+  <body>
+    <div class="container-fluid">
+      <!-- Chart Section -->
+      <div class="p-4 mb-4">
+        <div class="row mb-2" id="chartContainer">
+          <div class="text-center mb-2">
+            <h3 class="chart-heading">
+              <span class="radar-highlight">Performance Radar:</span> Tactical
+              Picks vs. Market Leaders
+            </h3>
+            <p class="chart-description">
+              Track how our <b>filter-identified coins</b>
+              perform relative to
+              <b> Bitcoin and Ethereum</b>
+              - in one clear, data-driven chart.
+            </p>
+          </div>
+
+          <div
+            class="col-lg-4 offset-lg-7 col-md-6 offset-md-5 col-sm-8 offset-sm-3 col-10 offset-1 d-flex justify-content-end"
+          >
+            <div class="btn-group time-window-buttons" role="group">
+              <input
+                type="radio"
+                class="btn-check"
+                name="btntimewindow"
+                id="btntimewindow1d"
+                autocomplete="off"
+                checked
+              />
+              <label class="btn" for="btntimewindow1d">1D</label>
+              <input
+                type="radio"
+                class="btn-check"
+                name="btntimewindow"
+                id="btntimewindow1w"
+                autocomplete="off"
+              />
+              <label class="btn" for="btntimewindow1w">1W</label>
+              <input
+                type="radio"
+                class="btn-check"
+                name="btntimewindow"
+                id="btntimewindow1m"
+                autocomplete="off"
+              />
+              <label class="btn" for="btntimewindow1m">1M</label>
+              <input
+                type="radio"
+                class="btn-check"
+                name="btntimewindow"
+                id="btntimewindow1y"
+                autocomplete="off"
+              />
+              <label class="btn" for="btntimewindow1y">1Y</label>
+              <input
+                type="radio"
+                class="btn-check"
+                name="btntimewindow"
+                id="btntimewindowall"
+                autocomplete="off"
+              />
+              <label class="btn" for="btntimewindowall">All</label>
+            </div>
+          </div>
+
+          <div class="col rounded p-3">
+            <div class="row justify-content-center">
+              <div class="col-auto">
+                <div id="chartElement"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="crypto-checkbox-container">
+              <label class="crypto-checkbox">
+                <input type="checkbox" value="BASE" id="checkBase" checked />
+                <span class="crypto-checkbox-label">
+                  <img
+                    src="https://alerts.pcapital.es/static/images/base.png"
+                    class="crypto-icon"
+                    alt="BASE"
+                  />
+                  BASE
+                </span>
+              </label>
+
+              <label class="crypto-checkbox">
+                <input type="checkbox" value="ETH" id="checkEth" checked />
+                <span class="crypto-checkbox-label">
+                  <img
+                    src="https://alerts.pcapital.es/static/images/eth.png"
+                    class="crypto-icon"
+                    alt="ETH"
+                  />
+                  ETH
+                </span>
+              </label>
+
+              <label class="crypto-checkbox">
+                <input type="checkbox" value="BSC" id="checkBSC" checked />
+                <span class="crypto-checkbox-label">
+                  <img
+                    src="https://alerts.pcapital.es/static/images/bsc.png"
+                    class="crypto-icon"
+                    alt="BSC"
+                  />
+                  BSC
+                </span>
+              </label>
+
+              <label class="crypto-checkbox">
+                <input type="checkbox" value="POL" id="checkPOL" checked />
+                <span class="crypto-checkbox-label">
+                  <img
+                    src="https://alerts.pcapital.es/static/images/polygon.png"
+                    class="crypto-icon"
+                    alt="POL"
+                  />
+                  POL
+                </span>
+              </label>
+
+              <label class="crypto-checkbox">
+                <input type="checkbox" value="SOL" id="checkSol" checked />
+                <span class="crypto-checkbox-label">
+                  <img
+                    src="https://alerts.pcapital.es/static/images/sol.png"
+                    class="crypto-icon"
+                    alt="SOL"
+                  />
+                  SOL
+                </span>
+              </label>
+
+              <label class="crypto-checkbox">
+                <input
+                  type="checkbox"
+                  value="bitcoin"
+                  id="checkBitcoin"
+                  checked
+                />
+                <span class="crypto-checkbox-label">
+                  <img
+                    src="https://alerts.pcapital.es/static/images/bitcoin.png"
+                    class="crypto-icon"
+                    alt="Bitcoin"
+                  />
+                  Bitcoin
+                </span>
+              </label>
+
+              <label class="crypto-checkbox">
+                <input
+                  type="checkbox"
+                  value="ethereum"
+                  id="checkEthereum"
+                  checked
+                />
+                <span class="crypto-checkbox-label">
+                  <img
+                    src="https://alerts.pcapital.es/static/images/tron.png"
+                    class="crypto-icon"
+                    alt="Ethereum"
+                  />
+                  Ethereum
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Calculation Explainer -->
+      <div class="mb-4">
+        <div class="card">
+          <div
+            class="card-header"
+            style="background-color: var(--primary-color) !important"
+          >
+            <h5
+              class="card-title mb-0"
+              style="font-family: var(--font-family-heading)"
+            >
+              <i class="bi bi-calculator"></i> Chart Calculation Explained
+            </h5>
+          </div>
+          <div class="card-body" style="font-family: var(--font-family-main)">
+            <p class="mb-3">
+              This performance chart shows how our crypto signals perform
+              compared to Bitcoin and Ethereum over time. Here's how the
+              calculation works:
+            </p>
+            <div class="row">
+              <div class="col-md-4">
+                <h6
+                  class="fw-bold text-primary"
+                  style="font-family: var(--font-family-heading)"
+                >
+                  <i class="bi bi-1-circle"></i> Signal Collection
+                </h6>
+                <p class="mb-3">
+                  Each time our scanner identifies a promising token based on
+                  the configured filters, it generates a signal. These signals
+                  are tracked from the moment they're created.
+                </p>
+              </div>
+              <div class="col-md-4">
+                <h6
+                  class="fw-bold text-primary"
+                  style="font-family: var(--font-family-heading)"
+                >
+                  <i class="bi bi-2-circle"></i> Performance Tracking
+                </h6>
+                <p class="mb-3">
+                  For each signal, we track its price performance over the
+                  configured time window (e.g., 4 hours). If the price drops
+                  below the stop loss threshold, tracking stops to limit losses.
+                </p>
+              </div>
+              <div class="col-md-4">
+                <h6
+                  class="fw-bold text-primary"
+                  style="font-family: var(--font-family-heading)"
+                >
+                  <i class="bi bi-3-circle"></i> Aggregation
+                </h6>
+                <p class="mb-3">
+                  All individual signal performances are combined into a single
+                  line showing the cumulative performance of our signal strategy
+                  versus holding Bitcoin or Ethereum.
+                </p>
+              </div>
+            </div>
+            <div class="alert alert-success">
+              <i class="bi bi-trophy"></i>
+              <strong>Performance Comparison:</strong> The chart shows whether
+              our tactical picks outperform simply holding Bitcoin or Ethereum
+              over the same time period.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <script>
+      // Create Chart Element
+      const chartElement = document.getElementById("chartElement");
+      const chart = LightweightCharts.createChart(chartElement, {
+        width: 700,
+        height: 700,
+        crosshair: {
+          mode: LightweightCharts.CrosshairMode.Normal,
+        },
+        timeScale: {
+          timeVisible: true,
+          rightOffset: 8,
+          minBarSpacing: 0.001,
+        },
+      });
+
+      // Make Chart Responsive with screen resize
+      const chartContainer = document.getElementById("chartContainer");
+      let containerWidth = chartContainer.getBoundingClientRect().width;
+      chart.applyOptions({ width: containerWidth - 70 });
+      window.onresize = function () {
+        containerWidth = chartContainer.getBoundingClientRect().width;
+        chart.applyOptions({ width: containerWidth - 70 });
+      };
+
+      // Local Time conversion
+      function timeToLocal(originalTime) {
+        const d = new Date(originalTime * 1000);
+        return (
+          Date.UTC(
+            d.getFullYear(),
+            d.getMonth(),
+            d.getDate(),
+            d.getHours(),
+            d.getMinutes(),
+            d.getSeconds(),
+            d.getMilliseconds()
+          ) / 1000
+        );
+      }
+
+      // Store the line series reference
+      let signalsLineSeries = null;
+      let bitcoinLineSeries = null;
+      let ethereumLineSeries = null;
+      let isPoulating = false;
+
+      // Populate Chart
+      async function populateChart() {
+        if (isPoulating) return; // Prevent multiple fetches
+        isPoulating = true; // Set flag to prevent multiple fetches
+
+        // Clear existing series if it exists
+        if (signalsLineSeries) {
+          chart.removeSeries(signalsLineSeries);
+          signalsLineSeries = null;
+        }
+        if (bitcoinLineSeries) {
+          chart.removeSeries(bitcoinLineSeries);
+          bitcoinLineSeries = null;
+        }
+        if (ethereumLineSeries) {
+          chart.removeSeries(ethereumLineSeries);
+          ethereumLineSeries = null;
+        }
+
+        // Get checked chains
+        const checkedToDisplay = [];
+        const checkboxes = document.querySelectorAll(
+          'input[type="checkbox"]:checked'
+        );
+        checkboxes.forEach((checkbox) => {
+          checkedToDisplay.push(checkbox.value);
+        });
+
+        const displayParam = checkedToDisplay.join(",");
+
+        // Get selected time window
+        const selectedTimeWindow = document.querySelector(
+          'input[name="btntimewindow"]:checked'
+        );
+        const timeWindow = selectedTimeWindow
+          ? selectedTimeWindow.id.replace("btntimewindow", "")
+          : "1m";
+
+        // Fetch Data with chains and time window parameters
+        let resp = await fetch(
+          `https://alerts.pcapital.es/chart_data?display=${displayParam}&tw=${timeWindow}`
+        );
+        let data = await resp.json();
+
+        // Convert to local timezone
+        for (const key in data) {
+          for (let i = 0; i < data[key].length; i++) {
+            data[key][i]["time"] = timeToLocal(data[key][i]["time"]);
+          }
+        }
+
+        // Add lineseries for each line
+        bitcoinLineSeries = chart.addSeries(LightweightCharts.LineSeries, {
+          color: "#FF9900",
+          title: "Bitcoin",
+          priceFormat: {
+            type: "custom",
+            formatter: (price) => price.toFixed(2) + "%",
+          },
+        });
+        bitcoinLineSeries.setData(data.bitcoin);
+
+        ethereumLineSeries = chart.addSeries(LightweightCharts.LineSeries, {
+          color: "#215CAF",
+          title: "Ethereum",
+          priceFormat: {
+            type: "custom",
+            formatter: (price) => price.toFixed(2) + "%",
+          },
+        });
+        ethereumLineSeries.setData(data.ethereum);
+
+        signalsLineSeries = chart.addSeries(LightweightCharts.LineSeries, {
+          color: "#FDBB2F",
+          title: "🚀 Crypto Signals 🚀",
+          priceFormat: {
+            type: "custom",
+            formatter: (price) => price.toFixed(2) + "%",
+          },
+        });
+        signalsLineSeries.setData(data.signals);
+
+        chart.timeScale().fitContent();
+
+        isPoulating = false; // Reset flag after population
+      }
+      // Initial population of the chart
+      populateChart();
+
+      // Add event listeners to checkboxes
+      document
+        .querySelectorAll('input[type="checkbox"]')
+        .forEach((checkbox) => {
+          checkbox.addEventListener("change", populateChart);
+        });
+
+      // Add event listeners to time window radio buttons
+      document
+        .querySelectorAll('input[name="btntimewindow"]')
+        .forEach((radio) => {
+          radio.addEventListener("change", populateChart);
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,123 @@
+{% extends "base.html" %} {% import "bootstrap_wtf.html" as wtf %} {% block
+content %}
+
+<style>
+  .card-header {
+    background-color: #fdbb2f !important;
+  }
+  .form-check-input[type="radio"]:checked {
+    background-color: #fdbb2f;
+    border-color: #fdbb2f;
+  }
+  .form-check-input[type="radio"] {
+    accent-color: #fdbb2f;
+  }
+  .btn-primary,
+  .btn[type="submit"] {
+    background-color: #fdbb2f;
+    border-color: #fdbb2f;
+    color: #212529;
+  }
+  .btn-primary:hover,
+  .btn[type="submit"]:hover {
+    background-color: #e0a800;
+    border-color: #e0a800;
+    color: #212529;
+  }
+</style>
+<h1>Chart Configuration</h1>
+<div class="mb-4">
+  <div class="card">
+    <div class="card-header">
+      <h5 class="card-title mb-0">
+        <i class="bi bi-info-circle"></i> How Chart Configuration Works
+      </h5>
+    </div>
+    <div class="card-body">
+      <p class="mb-3">
+        The chart is calculated by displaying the performance of signals after a
+        specific time window and aggregating them. Here's how the two key
+        parameters work:
+      </p>
+      <div class="row">
+        <div class="col-md-6">
+          <h6 class="fw-bold"><i class="bi bi-clock"></i> Time Window</h6>
+          <p class="mb-3">
+            This determines how long each signal is tracked after it's
+            generated. For example, if you select "4H", the chart will display
+            the performance of each signal for 4 hours after the signal was
+            generated, then all signals are aggregated into one performance
+            line.
+          </p>
+        </div>
+        <div class="col-md-6">
+          <h6 class="fw-bold">
+            <i class="bi bi-shield-exclamation"></i> Stop Loss %
+          </h6>
+          <p class="mb-3">
+            This sets a protective threshold for each signal. If a signal's
+            performance drops below this percentage (e.g., -15%), the tracking
+            stops at that point to limit losses. This helps prevent extremely
+            poor-performing signals from dragging down the overall chart
+            performance.
+          </p>
+        </div>
+      </div>
+      <div class="alert alert-info mb-0">
+        <i class="bi bi-lightbulb"></i>
+        <strong>Example:</strong> With a 4H time window and -15% stop loss, each
+        signal is tracked for 4 hours or until it loses 15% of its value,
+        whichever comes first.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chain Selection Tabs -->
+<ul class="nav nav-tabs mb-3" id="chainTabs">
+  {% for chain_key, chain_config in chains.items() %}
+  <li class="nav-item">
+    <a
+      class="nav-link {% if chain == chain_key %}active{% endif %}"
+      href="{{ url_for('chart_config', chain=chain_key) }}"
+    >
+      {{ chain_key }}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane show active">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">{{ chain }} Chart Configuration</h5>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.time_window.label(class="form-label") }}
+            <div>
+              {% for subfield in form.time_window %}
+              <div class="form-check">
+                {{ subfield(class="form-check-input") }} {{
+                subfield.label(class="form-check-label") }}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="mb-3" style="max-width: 25%">
+            {{ form.stop_loss.label(class="form-label") }} {{
+            form.stop_loss(class="form-control") }}
+          </div>
+          <button type="submit" class="btn btn-primary">
+            Update Chart Settings
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

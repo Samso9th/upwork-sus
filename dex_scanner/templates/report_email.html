@@ -1,0 +1,170 @@
+<html>
+  <head>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+      }
+
+      .center {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .logo {
+        max-width: 100%;
+        height: auto;
+      }
+
+      table {
+        border-collapse: collapse;
+        margin-bottom: 20px;
+      }
+
+      th,
+      td {
+        border: 1px solid black;
+        padding: 8px;
+        text-align: center;
+      }
+
+      th {
+        background-color: #fdbb2f;
+      }
+
+      .right-align {
+        text-align: right;
+      }
+
+      .footer {
+        text-align: center;
+        margin-top: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="center">
+      <img
+        src="https://pcapital.es/wp-content/uploads/elementor/thumbs/black-header-logo-r02p9adk18gv3omxc59f64f1oxnu52u2tqdoh15o9m.png"
+        alt="Scanner Logo"
+        class="logo"
+      />
+    </div>
+
+    <h3><u>Scanner Report</u></h3>
+    <table>
+      <tbody>
+        <tr>
+          <td class="right-align"><b>Week</b></td>
+          <td>{{ from_date }} - {{ to_date }}</td>
+        </tr>
+        <tr>
+          <td class="right-align"><b>Calendar Week</b></td>
+          <td>{{ calendar_week_number }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3><u>Market Weekly Performance</u></h3>
+    <table>
+      <tbody>
+        <tr>
+          <td class="right-align"><b>Filter Tokens</b></td>
+          <td>{{ '{:+.2f}%'.format(alerts_performance) }}</td>
+        </tr>
+        <tr>
+          <td class="right-align"><b>BTC</b></td>
+          <td>{{ '{:+.2f}%'.format(cryptos_performance_numbers.btc) }}</td>
+        </tr>
+        <tr>
+          <td class="right-align"><b>Mid Cap Coins</b></td>
+          <td>{{ '{:+.2f}%'.format(cryptos_performance_numbers.majors) }}</td>
+        </tr>
+        <tr>
+          <td class="right-align"><b>Small Cap Coins</b></td>
+          <td>{{ '{:+.2f}%'.format(cryptos_performance_numbers.minors) }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    {% for chain in chains_data %}
+
+    <h3><u>General Infos</u></h3>
+    <table>
+      <thead>
+        <tr>
+          <th class="right-align"><b>Chain</b></th>
+          <th>{{ chain.chain_reference_name }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="right-align"><b># of total scanned tokens</b></td>
+          <td>{{ chain.total_scanned_tokens }}</td>
+        </tr>
+        <tr>
+          <td class="right-align"><b># of tokens passing Layer 1</b></td>
+          <td>{{ chain.tokens_passed_layer_1 }}</td>
+        </tr>
+        <tr>
+          <td class="right-align">
+            <b># of tokens passing all filters (Alert Sent)</b>
+          </td>
+          <td>{{ chain.tokens_alerts_sent }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3><u>Data</u></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Reason for "fail"</th>
+          <th>Count</th>
+          <th>Baseline (Threshold)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stat in chain.scan_fail_stats %}
+        <tr>
+          <td class="right-align">{{ stat.details }}</td>
+          <td>{{ stat.count }}</td>
+          <td>{{ stat.threshold }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3><u>History</u></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Calendar Week</th>
+          <th># of total scanned tokens</th>
+          <th># of tokens passing Layer 1</th>
+          <th># of tokens passing all filters (Alert Sent)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for week in chain.historical %}
+        <tr>
+          <td>{{ week.calendar_week }}</td>
+          <td>{{ week.total_scanned }}</td>
+          <td>{{ week.passed_layer_1 }}</td>
+          <td>{{ week.alerts_sent }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% endfor %}
+    <div class="footer">
+      <b>Telegram</b>
+      <a href="https://t.me/+ziQbTfgEf_Y3Nzdh" target="_blank"
+        >🚨Crypto Signals🚨</a
+      >
+      |
+      <b>Web</b>
+      <a href="https://pcapital.es" target="_blank">https://pcapital.es</a>
+    </div>
+  </body>
+</html>

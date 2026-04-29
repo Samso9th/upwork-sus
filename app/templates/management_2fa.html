@@ -1,0 +1,12 @@
+{% extends "base.html" %} {% block content %}
+<h1>2FA Management</h1>
+
+{% if otp_enabled %}
+<p>Two-Factor Authentication is currently enabled.</p>
+<a href="{{ url_for('disable_2fa') }}" class="btn btn-danger">Disable 2FA</a>
+
+{% else %}
+<p>Two-Factor Authentication is currently disabled.</p>
+<a href="{{ url_for('setup_2fa') }}" class="btn btn-primary">Setup 2FA</a>
+
+{% endif %} {% endblock %}

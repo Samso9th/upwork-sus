@@ -1,0 +1,247 @@
+{% extends "base.html" %} {% import "bootstrap_wtf.html" as wtf %} {% block
+content %}
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap");
+  @import url("https://fonts.googleapis.com/css2?family=Fjalla+One&display=swap");
+
+  /* CSS Variables */
+  :root {
+    --font-family-main: "Quicksand", sans-serif;
+    --font-family-heading: "Fjalla One", sans-serif;
+  }
+
+  body {
+    background: url("{{ url_for('static', filename='images/login_background.jpg') }}");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .container.mt-3 {
+    display: block;
+    height: 100%;
+    padding: 0;
+  }
+
+  .login-wrapper {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    height: 100vh;
+    box-sizing: border-box;
+    padding-left: clamp(2rem, 8vw, 6rem);
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .login-wrapper {
+      justify-content: center;
+      padding-left: 0;
+    }
+  }
+
+  @media (min-width: 1400px) {
+    .login-wrapper {
+      padding-left: clamp(4rem, 12vw, 8rem);
+    }
+  }
+
+  .login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    max-width: 600px;
+    width: calc(100% - 40px);
+    text-align: center;
+    max-height: 95vh;
+    overflow-y: auto;
+  }
+
+  .welcome-text {
+    color: #fdbb2f;
+    font-family: var(--font-family-heading);
+    font-weight: 400;
+    font-style: normal;
+    font-size: 2.5rem;
+    line-height: 100%;
+    letter-spacing: 0%;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    color: #6c757d;
+    font-family: var(--font-family-main);
+    font-weight: 700;
+    font-style: normal;
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+  }
+
+  .form-label {
+    color: #6c757d;
+    font-family: var(--font-family-main);
+    font-weight: 500;
+    font-style: normal;
+    text-align: left;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: var(--font-family-main);
+    font-size: 1rem;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .form-control:focus {
+    border-color: #fdbb2f;
+    box-shadow: 0 0 0 0.2rem rgba(243, 156, 18, 0.25);
+  }
+
+  .password-field {
+    position: relative;
+  }
+
+  .password-toggle {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #6c757d;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+
+  .login-btn {
+    background: #fdbb2f;
+    border: none;
+    border-radius: 40px;
+    padding: 12px 40px;
+    font-family: var(--font-family-main);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+    width: auto;
+    min-width: 120px;
+    margin: 0 auto;
+    display: block;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4);
+  }
+
+  .navbar {
+    display: none;
+  }
+
+  .form-check {
+    text-align: right;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .form-check-input {
+    margin: 0;
+    order: 2;
+    min-width: 1rem;
+    height: 1rem;
+  }
+
+  .form-check-input:checked {
+    background-color: #fdbb2f;
+    border-color: #fdbb2f;
+  }
+
+  .form-check-input:focus {
+    border-color: #fdbb2f;
+    box-shadow: 0 0 0 0.2rem rgba(243, 156, 18, 0.25);
+  }
+
+  .form-check-label {
+    color: #6c757d;
+    font-family: var(--font-family-main);
+    font-size: 0.9rem;
+    cursor: pointer;
+    order: 1;
+    margin-right: 4px;
+  }
+</style>
+
+<div class="login-wrapper">
+  <div class="login-card">
+    <h1 class="welcome-text">Welcome back!</h1>
+    <p class="subtitle">Log in to Crypto Signals</p>
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        {{ form.username.label(class='form-label') }} {{
+        form.username(class='form-control', placeholder='Enter your username')
+        }} {% for error in form.username.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3 password-field">
+        {{ form.password.label(class='form-label') }}
+        <div style="position: relative">
+          <!-- prettier-ignore -->
+          {{ form.password(class='form-control', placeholder='Enter your password', id='password-field') }}
+          <button
+            type="button"
+            class="password-toggle"
+            onclick="togglePassword()"
+          >
+            <i class="bi bi-eye-fill" id="toggle-icon"></i>
+          </button>
+        </div>
+        {% for error in form.password.errors %}
+        <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3 form-check">
+        {{ form.remember_me(class='form-check-input') }} {{
+        form.remember_me.label(class='form-check-label') }}
+      </div>
+
+      {{ form.submit(class='login-btn') }}
+    </form>
+  </div>
+</div>
+
+<script>
+  function togglePassword() {
+    const passwordField = document.getElementById("password-field");
+    const toggleIcon = document.getElementById("toggle-icon");
+
+    if (passwordField.type === "password") {
+      passwordField.type = "text";
+      toggleIcon.className = "bi bi-eye-slash-fill";
+    } else {
+      passwordField.type = "password";
+      toggleIcon.className = "bi bi-eye";
+    }
+  }
+</script>
+{% endblock %}

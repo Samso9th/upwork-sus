@@ -1,0 +1,581 @@
+{% extends "base.html" %} {% block content %}
+<style>
+  /* GitHub-style markdown documentation */
+  .manual-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      sans-serif;
+    line-height: 1.6;
+    color: #24292f;
+  }
+
+  .manual-content h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid #d1d9e0;
+  }
+
+  .manual-content h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid #d1d9e0;
+  }
+
+  .manual-content h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .manual-content h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .manual-content p {
+    margin-bottom: 1rem;
+  }
+
+  .manual-content ul,
+  .manual-content ol {
+    padding-left: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .manual-content li {
+    margin-bottom: 0.25rem;
+  }
+
+  .manual-content code {
+    background-color: rgba(175, 184, 193, 0.2);
+    padding: 0.2rem 0.4rem;
+    border-radius: 6px;
+    font-size: 85%;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  .manual-content pre {
+    background-color: #f6f8fa;
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+  }
+
+  .manual-content pre code {
+    background-color: transparent;
+    padding: 0;
+    font-size: 85%;
+  }
+
+  .manual-content .table {
+    margin-bottom: 1rem;
+  }
+
+  .manual-content .table th {
+    background-color: #f6f8fa;
+    font-weight: 600;
+  }
+
+  .manual-content .alert {
+    margin-bottom: 1rem;
+  }
+
+  .manual-content .badge {
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+  }
+
+  .toc {
+    background-color: #f6f8fa;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .toc h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+
+  .toc ul {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .toc li {
+    margin-bottom: 0.5rem;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #0969da;
+  }
+
+  .toc a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<div class="manual-content">
+  <h1>DEX Scanner Manual</h1>
+
+  <div class="toc">
+    <h3>Table of Contents</h3>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li>
+        <a href="#scanner-py">EVM Chain Scanner</a>
+        <ul>
+          <li><a href="#scanner-initialization">Scanner Initialization</a></li>
+          <li><a href="#scanner-process">Scanning Process</a></li>
+          <li><a href="#scanner-filters">Pool Filtering</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#scanner-sol">Solana Scanner (scanner_sol.py)</a>
+        <ul>
+          <li>
+            <a href="#solana-initialization">Solana Scanner Initialization</a>
+          </li>
+          <li><a href="#solana-process">Solana Scanning Process</a></li>
+        </ul>
+      </li>
+      <li><a href="#chain-parameter-config">Chain Parameter Config</a></li>
+      <li>
+        <a href="#solana-chain-parameter-config"
+          >Solana Chain Parameter Config</a
+        >
+      </li>
+      <li>
+        <a href="#configuration-effects"
+          >How Configuration Affects Scanner Behavior</a
+        >
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">Overview</h2>
+  <p>
+    The DEX Scanner system is designed to monitor decentralized exchanges (DEXs)
+    for new token opportunities. It consists of two main components:
+  </p>
+  <ul>
+    <li>
+      <strong>EVM Chain Scanner</strong> - Monitors Ethereum, BSC, and Base
+      chains
+    </li>
+    <li><strong>Solana Scanner</strong> - Monitors the Solana blockchain</li>
+  </ul>
+  <p>
+    Both scanners use configurable parameters to filter tokens based on various
+    criteria including market capitalization, liquidity, trading volume, and
+    holder distribution.
+  </p>
+
+  <h2 id="scanner-py">EVM Chain Scanner</h2>
+  <p>
+    The main scanner for EVM-compatible chains (Ethereum, BSC, Base). It
+    monitors UniswapV2-style DEX pools for new trading activity and analyzes
+    tokens for potential opportunities.
+  </p>
+
+  <h3 id="scanner-initialization">Scanner Initialization</h3>
+  <p>The scanner initializes with the following components:</p>
+  <ul>
+    <li>
+      <strong>Web3 Connection</strong> - Connects to the blockchain via RPC
+    </li>
+    <li><strong>Telegram Bot</strong> - For sending alerts</li>
+    <li>
+      <strong>External API Clients</strong> - DexScreener, DefiLlama, GoPlus,
+      etc.
+    </li>
+    <li><strong>Chain Parameter Configuration</strong> - Filtering criteria</li>
+  </ul>
+
+  <h3 id="scanner-process">Scanning Process</h3>
+  <p>The scanner follows this process:</p>
+  <ol>
+    <li>
+      <strong>Block Range Detection</strong> - Determines which blocks to scan
+    </li>
+    <li>
+      <strong>Swap Log Retrieval</strong> - Gets all swap events from UniswapV2
+      pools
+    </li>
+    <li>
+      <strong>Pool Filtering</strong> - Filters pools based on minimum swap
+      count
+    </li>
+    <li>
+      <strong>Token Analysis</strong> - Analyzes each token against
+      configuration criteria
+    </li>
+    <li>
+      <strong>Alert Generation</strong> - Sends alerts for tokens that pass all
+      filters
+    </li>
+  </ol>
+
+  <h3 id="scanner-filters">Pool Filtering</h3>
+  <p>The scanner applies multiple filters to identify promising tokens:</p>
+  <ul>
+    <li><strong>Liquidity Check</strong> - Ensures minimum USD liquidity</li>
+    <li>
+      <strong>Market Cap Analysis</strong> - Filters by min/max market cap
+    </li>
+    <li>
+      <strong>Volume Analysis</strong> - Checks 24h volume as percentage of
+      market cap
+    </li>
+    <li>
+      <strong>Holder Distribution</strong> - Analyzes top holder percentages
+    </li>
+    <li><strong>Security Checks</strong> - Honeypot detection, tax analysis</li>
+    <li>
+      <strong>Activity Patterns</strong> - Detects bot activity and unusual
+      patterns
+    </li>
+  </ul>
+
+  <h2 id="scanner-sol">Solana Scanner</h2>
+  <p>
+    The Solana scanner monitors Solana DEXs for new token opportunities using
+    the Moralis API.
+  </p>
+
+  <h3 id="solana-initialization">Solana Scanner Initialization</h3>
+  <p>The Solana scanner initializes with:</p>
+  <ul>
+    <li><strong>Moralis API Client</strong> - For Solana blockchain data</li>
+    <li>
+      <strong>DexScreener Client</strong> - For token price and volume data
+    </li>
+    <li><strong>Telegram Bot</strong> - For sending alerts</li>
+    <li>
+      <strong>Solana Chain Parameter Configuration</strong> - Filtering criteria
+    </li>
+  </ul>
+
+  <h3 id="solana-process">Solana Scanning Process</h3>
+  <p>The Solana scanner process:</p>
+  <ol>
+    <li><strong>Token Discovery</strong> - Uses Moralis to find new tokens</li>
+    <li>
+      <strong>Token Analysis</strong> - Analyzes tokens against Solana-specific
+      criteria
+    </li>
+    <li>
+      <strong>Volume Spike Detection</strong> - Identifies unusual trading
+      activity
+    </li>
+    <li>
+      <strong>Bot Detection</strong> - Detects artificial trading patterns
+    </li>
+    <li>
+      <strong>Alert Generation</strong> - Sends alerts for qualifying tokens
+    </li>
+  </ol>
+
+  <h2 id="chain-parameter-config">Chain Parameter Config</h2>
+  <p>
+    The <code>Chain Parameter Config</code> dataclass defines filtering criteria
+    for EVM chains. It includes the following parameters:
+  </p>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Minimum swaps in last hour</td>
+          <td>Minimum number of swaps required for a pool to be considered</td>
+        </tr>
+        <tr>
+          <td>Minimum Liquidity</td>
+          <td>Minimum USD liquidity in the pool</td>
+        </tr>
+        <tr>
+          <td>Minimum Market Cap</td>
+          <td>Minimum market capitalization in USD</td>
+        </tr>
+        <tr>
+          <td>Maximum Market Cap</td>
+          <td>Maximum market capitalization in USD</td>
+        </tr>
+        <tr>
+          <td>Max Buy or Sell Tax</td>
+          <td>Maximum tax percentage (buy/sell tax)</td>
+        </tr>
+        <tr>
+          <td>Max Non-locked Liquidity</td>
+          <td>Maximum percentage of non-locked liquidity</td>
+        </tr>
+        <tr>
+          <td>Max Holding of Top 5 Holders</td>
+          <td>Maximum percentage held by top 5 holders</td>
+        </tr>
+        <tr>
+          <td>Max Holding of team wallets</td>
+          <td>Maximum percentage held by developer wallet</td>
+        </tr>
+        <tr>
+          <td>Minimum amount of holders</td>
+          <td>Minimum number of token holders</td>
+        </tr>
+        <tr>
+          <td>Minimum amount of days since token created</td>
+          <td>Minimum days since token creation</td>
+        </tr>
+        <tr>
+          <td>Minimum amount of days a token has been traded for</td>
+          <td>Minimum days since trading started</td>
+        </tr>
+        <tr>
+          <td>Minimum 24H Volume as a percentage of Market Cap</td>
+          <td>Minimum 24h volume as percentage of market cap</td>
+        </tr>
+        <tr>
+          <td>Active Addresses Time Window Hours</td>
+          <td>Time window for active address analysis</td>
+        </tr>
+        <tr>
+          <td>Standard Deviation Multiple for Outlier</td>
+          <td>Standard deviation multiplier for outlier detection</td>
+        </tr>
+        <tr>
+          <td>Top Holder Min Balance Sell Percentage</td>
+          <td>Minimum sell percentage of balance for top holders</td>
+        </tr>
+        <tr>
+          <td>Volume Spike Multiplier</td>
+          <td>Volume spike detection multiplier</td>
+        </tr>
+        <tr>
+          <td>Volume Spike Min Price Change Percentage</td>
+          <td>Minimum price change percentage for volume spikes</td>
+        </tr>
+        <tr>
+          <td>Ignore Token Time Value</td>
+          <td>Time to ignore token after sending alert</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="solana-chain-parameter-config">Solana Chain Parameter Config</h2>
+  <p>
+    The <code>Solana Chain Parameter Config</code> dataclass defines filtering
+    criteria specifically for Solana tokens. It's simplified compared to the EVM
+    config due to different data availability:
+  </p>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Minimum Liquidity</td>
+          <td>Minimum USD liquidity in the pool</td>
+        </tr>
+        <tr>
+          <td>Minimum Market Cap</td>
+          <td>Minimum market capitalization in USD</td>
+        </tr>
+        <tr>
+          <td>Maximum Market Cap</td>
+          <td>Maximum market capitalization in USD</td>
+        </tr>
+        <tr>
+          <td>Max Holding of Top 5 Holders</td>
+          <td>Maximum percentage held by top 5 holders</td>
+        </tr>
+        <tr>
+          <td>Minimum amount of holders</td>
+          <td>Minimum number of token holders</td>
+        </tr>
+        <tr>
+          <td>Minimum 24H Volume as a percentage of Market Cap</td>
+          <td>Minimum 24h volume as percentage of market cap</td>
+        </tr>
+        <tr>
+          <td>Standard Deviation Multiple for Outlier</td>
+          <td>Standard deviation multiplier for outlier detection</td>
+        </tr>
+        <tr>
+          <td>Top Holder Min Balance Sell Percentage</td>
+          <td>Minimum sell percentage of balance for top holders</td>
+        </tr>
+        <tr>
+          <td>Volume Spike Multiplier</td>
+          <td>Volume spike detection multiplier</td>
+        </tr>
+        <tr>
+          <td>Volume Spike Min Price Change Percentage</td>
+          <td>Minimum price change percentage for volume spikes</td>
+        </tr>
+        <tr>
+          <td>Ignore Token Time Value</td>
+          <td>Time to ignore token after sending alert</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="configuration-effects">How Configuration Affects Scanner Behavior</h2>
+
+  <h3>Filtering Pipeline</h3>
+  <p>
+    The configuration parameters create a filtering pipeline that determines
+    which tokens get alerted:
+  </p>
+
+  <div class="alert alert-secondary">
+    <strong>Stage 1: Basic Filters</strong>
+    <ul>
+      <li>Liquidity threshold eliminates low-liquidity tokens</li>
+      <li>
+        Market cap range filters out tokens outside the desired size range
+      </li>
+      <li>Volume requirements ensure active trading</li>
+    </ul>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Stage 2: Security Filters</strong>
+    <i> (Using Go+ and Honeypot.is) Only applies to "EVM" chains</i>
+    <ul>
+      <li>Token contract must be open source</li>
+      <li>Token must not be flagged as "Honeypot"</li>
+      <li>Tax limits must fall between configuration variables</li>
+      <li>Owner must not be able to change balances of token holders</li>
+      <li>Token ownership control must be renounced</li>
+      <li>Token cannot be mintable</li>
+      <li>Holder distribution checks prevent heavily concentrated tokens</li>
+      <li>Token must have the majority of it's liquidity locked or burnt</li>
+      <li>Dev wallet limits ensure fair distribution</li>
+    </ul>
+  </div>
+
+  <div class="alert alert-warning">
+    <strong>Stage 3: Botted Coin Filter</strong>
+    <i>One of 2 paths is taken based on the amount of candlesticks available</i
+    ><br /><br />
+
+    <strong>Path A: Less than 4 candles available</strong>
+    <i>(Not available in Solana)</i><br />
+    <i
+      >If <b>1 of these conditions is true</b>, the token is flagged as
+      botted</i
+    >
+    <ul>
+      <li>
+        The top wallet has no "buy" transactions and at least 1 "sell"
+        transaction
+      </li>
+      <li>The top wallet has 1 "buy" transaction and 1 "sell" transcation</li>
+    </ul>
+
+    <strong>Path B: More than 4 candles available</strong><br />
+    <i>
+      If <b>2 of these conditions are true</b>, the token is flagged as
+      botted</i
+    >
+    <ul>
+      <li>
+        Token volume has not fluctuated by at least 20% in the last 4 candles
+      </li>
+      <li>Token has more than 2 up candles in the last 4 candles</li>
+      <li>
+        Token holders in profit percentage did not fluctuate by at least 20% in
+        the observed time frame
+        <i>(Not available in Solana)</i>
+      </li>
+    </ul>
+  </div>
+
+  <div class="alert alert-success">
+    <strong>Stage 4: Activity Analysis</strong>
+    <ul>
+      <li>24 hour volume must meet minimum requirement</li>
+      <li>Outlier detection uses statistical analysis</li>
+    </ul>
+  </div>
+
+  <h3>Key Parameter Effects</h3>
+  <ul>
+    <li>
+      <strong>Liquidity Thresholds</strong> - Higher values reduce false
+      positives but may miss early opportunities
+    </li>
+    <li>
+      <strong>Market Cap Range</strong> - Narrow ranges focus on specific token
+      sizes
+    </li>
+    <li>
+      <strong>Volume Requirements</strong> - Higher percentages ensure active
+      trading but may miss slower starts
+    </li>
+    <li>
+      <strong>Holder Distribution</strong> - Stricter limits improve safety but
+      may miss legitimate concentrated tokens
+    </li>
+    <li>
+      <strong>24 Hour Volume as % of Market Cap </strong> - Higher multipliers
+      reduce sensitivity but may miss opportunities
+    </li>
+    <li>
+      <strong>Ignore Timers</strong> - Longer periods prevent spam but may miss
+      subsequent opportunities
+    </li>
+  </ul>
+
+  <h3>Chain-Specific Considerations</h3>
+  <ul>
+    <li>
+      <strong>Ethereum</strong> - Higher gas costs mean higher liquidity
+      thresholds are appropriate
+    </li>
+    <li>
+      <strong>BSC</strong> - Lower costs allow for smaller market cap
+      opportunities
+    </li>
+    <li>
+      <strong>Base</strong> - L2 scaling allows for micro-cap opportunities
+    </li>
+    <li>
+      <strong>Solana</strong> - Different DEX mechanics require specialized
+      filtering
+    </li>
+  </ul>
+
+  <p class="text-muted">
+    <em
+      >This manual covers the core functionality of the DEX Scanner system. For
+      specific configuration values, use the webapp configuration pages for each
+      chain.</em
+    >
+  </p>
+</div>
+{% endblock %}
